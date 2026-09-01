@@ -12,6 +12,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.min.js"></script>
     <script src="assets/js/supabase.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
 
 </head>
 
@@ -30,7 +32,8 @@
                         <span class="sr-only">Abrir menu</span>
 
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-6">
-                            <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
                         </svg>
 
                     </button>
@@ -76,7 +79,8 @@
 
             <div class="flex justify-center">
 
-                <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30">
+                <div
+                    class="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30">
 
                     <i class="ph-bold ph-user-circle text-4xl text-cyan-400"></i>
 
@@ -96,13 +100,15 @@
 
                 <div>
                     <label for="email" class="block text-sm font-medium text-slate-300">Email</label>
-                    <input id="email" type="email" name="email" required autocomplete="email" placeholder="seu@email.com"
+                    <input id="email" type="email" name="email" required autocomplete="email"
+                        placeholder="seu@email.com"
                         class="mt-1.5 block w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 sm:text-sm" />
                 </div>
 
                 <div>
                     <label for="password" class="block text-sm font-medium text-slate-300">Senha</label>
-                    <input id="password" type="password" name="password" required autocomplete="current-password" placeholder="••••••••"
+                    <input id="password" type="password" name="password" required autocomplete="current-password"
+                        placeholder="••••••••"
                         class="mt-1.5 block w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 sm:text-sm" />
                 </div>
 
@@ -129,8 +135,13 @@
 
     <script>
         async function loginUser() {
+            const bcrypt = dcodeIO.bcrypt;
+
             const email = document.getElementById("email").value;
             const password = document.getElementById("password").value;
+
+            console.log("Email:", email);
+            console.log("Senha:", password);
 
             event.preventDefault();
 
@@ -139,15 +150,27 @@
                 .select()
                 .eq('email', email)
 
-            if (resultado.data && resultado.data.length > 0 && resultado.data[0].password === password) {
-                console.log("Login bem-sucedido!");
-                sessionStorage.setItem("email", email);
-                sessionStorage.setItem("userID", resultado.data[0].id);
-                window.location.href = "appTaskList.html";
+            if (resultado.data.length > 0) {
+                bcrypt.compare(password, resultado.data[0].password, function (err, res) {
+                    sessionStorage.setItem("email", email);
+                    sessionStorage.setItem("userName", resultado.data[0].name);
+                    sessionStorage.setItem("userID", resultado.data[0].id);
+                    window.location.href = "appTaskList.html";
+                });
             } else {
-                alert("Credenciais inválidas. Por favor, verifique seu email e senha.");
+                // alert("Credenciais inválidas. Por favor, verifique seu email e senha.");
+                Swal.fire({
+                    position: "top-center",
+                    icon: "error",
+                    title: "Credenciais inválidas. Por favor, verifique seu email e senha!",
+                    showConfirmButton: true,
+                    // timer: 1500
+                });
                 console.log("Credenciais inválidas.");
             }
+
+            console.log("Resultado:", resultado);
+
         }
     </script>
 

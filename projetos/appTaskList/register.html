@@ -12,6 +12,9 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.43.4/dist/umd/supabase.min.js"></script>
     <script src="assets/js/supabase.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+
 </head>
 
 <body class="min-h-screen bg-slate-950 text-slate-100">
@@ -29,7 +32,8 @@
                         <span class="sr-only">Abrir menu</span>
 
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-6">
-                            <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
                         </svg>
 
                     </button>
@@ -75,7 +79,8 @@
 
             <div class="flex justify-center">
 
-                <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30">
+                <div
+                    class="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-500/10 ring-1 ring-cyan-500/30">
 
                     <i class="ph-bold ph-user-plus text-4xl text-cyan-400"></i>
 
@@ -95,19 +100,22 @@
 
                 <div>
                     <label for="nome" class="block text-sm font-medium text-slate-300">Nome</label>
-                    <input id="nome" type="text" name="nome" required autocomplete="name" placeholder="Seu nome completo"
+                    <input id="nome" type="text" name="nome" required autocomplete="name"
+                        placeholder="Seu nome completo"
                         class="mt-1.5 block w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 sm:text-sm" />
                 </div>
 
                 <div>
                     <label for="email" class="block text-sm font-medium text-slate-300">Email</label>
-                    <input id="email" type="email" name="email" required autocomplete="email" placeholder="seu@email.com"
+                    <input id="email" type="email" name="email" required autocomplete="email"
+                        placeholder="seu@email.com"
                         class="mt-1.5 block w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 sm:text-sm" />
                 </div>
 
                 <div>
                     <label for="password" class="block text-sm font-medium text-slate-300">Senha</label>
-                    <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="••••••••"
+                    <input id="password" type="password" name="password" required autocomplete="new-password"
+                        placeholder="••••••••"
                         class="mt-1.5 block w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 sm:text-sm" />
                 </div>
 
@@ -133,31 +141,82 @@
     </main>
 
     <script>
-        async function createUser(event) {
-            if (event) event.preventDefault();
 
+        async function createUser() {
             const nome = document.getElementById("nome").value;
             const email = document.getElementById("email").value;
             const password = document.getElementById("password").value;
+            // const hashedPassword = bcrypt.hashSync(password, 10);
+
+            const bcrypt = dcodeIO.bcrypt;
+            const saltRounds = 10;
+
+            if (!nome || !email || !password) {
+                Swal.fire({
+                    position: "top-center",
+                    icon: "error",
+                    title: "Preencha todos os campos!",
+                    showConfirmButton: false,
+                    timer: 1500
+                });
+                return;
+            }
 
             console.log("Nome:", nome);
             console.log("Email:", email);
             console.log("Senha:", password);
 
-            const { data, error } = await supabaseClient
-                .from('users')
-                .insert([
-                    { name: nome, email: email, password: password }
-                ])
+            // Asynchronously hash a password
+            bcrypt.hash(password, saltRounds, async function (err, hash) {
+                if (err) {
+                    console.error("Hashing failed:", err);
+                } else {
+                    console.log("Hashed Password:", hash);
 
-            if (error) {
-                console.error('Erro ao criar usuário:', error);
-                alert("Erro ao criar conta. Tente novamente.");
-            } else {
-                console.log('Usuário criado com sucesso:', data);
-                window.location.replace("login.html");
-            }
+                    const { data, error } = await supabaseClient
+                        .from('users')
+                        .insert([
+                            { name: nome, email: email, password: hash }
+                        ])
+
+                    if (error) {
+                        console.error('Erro ao criar usuário:', error)
+
+                        Swal.fire({
+                            position: "top-center",
+                            icon: "error",
+                            title: "Erro ao criar usuário!",
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                    } else {
+                        console.log('Usuário criado com sucesso:', data)
+
+                        Swal.fire({
+                            position: "top-center",
+                            icon: "success",
+                            title: "Usuário criado com sucesso!",
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+
+                        setTimeout(() => {
+                            window.location.replace("login.html");
+                        }, 1500);
+
+                    }
+
+                    event.preventDefault();
+
+                    window.location.replace("login.html");
+
+
+                }
+            });
+
+
         }
+        
     </script>
 </body>
 
